@@ -1,0 +1,10 @@
+---
+applications:
+  - name: mcp-csv-server
+    memory: 512M
+    buildpacks:
+      - nodejs_buildpack
+    command: npm start
+    env:
+      NODE_ENV: production
+      CSV_DIR: ./data
