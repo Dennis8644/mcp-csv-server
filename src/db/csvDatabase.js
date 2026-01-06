@@ -57,11 +57,11 @@ class CsvDatabase {
   /**
    * Simple filter/query:
    *  - tableName: string
-   *  - filters: { [column]: value }
+   *  - filter: { [column]: value }
    *  - select: string[] (columns to return)
    *  - limit: number
    */
-  query({ tableName, filters = {}, select = [], limit = 100 }) {
+  query({ tableName, filter = {}, select = [], limit }) {
     const table = this.getTable(tableName);
     if (!table) {
       throw new Error(`Table '${tableName}' not found`);
@@ -69,10 +69,10 @@ class CsvDatabase {
 
     let rows = table.rows;
 
-    // Apply equality filters
-    if (filters && typeof filters === "object") {
+    // Apply equality filter
+    if (filter && typeof filter === "object") {
       rows = rows.filter((row) => {
-        return Object.entries(filters).every(([key, value]) => {
+        return Object.entries(filter).every(([key, value]) => {
           if (!(key in row)) return false;
           return String(row[key]) === String(value);
         });
@@ -90,7 +90,9 @@ class CsvDatabase {
       });
     }
 
-    const maxRows = typeof limit === "number" && limit > 0 ? limit : 100;
+    const numericLimit = Number(limit);
+    const maxRows =
+      Number.isFinite(numericLimit) && numericLimit > 0 ? numericLimit : 100;
     const sliced = rows.slice(0, maxRows);
 
     return {
